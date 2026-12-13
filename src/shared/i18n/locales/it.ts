@@ -54,6 +54,7 @@ export default {
   "About": "Info",
   "CCCBib made with ♥.": "CCCBib fatto con ♥.",
   "Powered by media.ccc.de. Sponsor and help if you can!": "Dati da media.ccc.de. Sostieni il progetto e dai una mano, se puoi!",
+  "Version {version} is available. You can update it in Homebrew Channel.": "È disponibile la versione {version}. Puoi aggiornarla in Homebrew Channel.",
   "Appearance": "Aspetto",
   "Look": "Look",
   "App Language": "Lingua dell'app",

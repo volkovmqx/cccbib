@@ -23,6 +23,7 @@ const mirrorList = `<h3>Mirrors</h3><table><tbody>${mirrorRow('https://ffmuc.med
 function fixture(url, postData = '', method = 'GET') {
   const parsed = new URL(url);
   if (parsed.hostname === 'cdn.media.ccc.de' && parsed.search === '?mirrorlist') return { contentType: 'text/html', body: mirrorList };
+  if (parsed.hostname === 'api.github.com' && parsed.pathname === '/repos/volkovmqx/cccbib/releases/latest') return { contentType: 'application/json', body: JSON.stringify({ tag_name: 'v1.0.0' }) };
   if (!['media.ccc.de', 'api.media.ccc.de', 'static.media.ccc.de'].includes(parsed.hostname)) return null;
   if (method === 'OPTIONS') return { status: 204, contentType: 'text/plain', body: '' };
   if (parsed.pathname.endsWith('/fixture.webm')) return { contentType: 'video/webm', body: fs.readFileSync(path.join(__dirname, 'fixture.webm')) };

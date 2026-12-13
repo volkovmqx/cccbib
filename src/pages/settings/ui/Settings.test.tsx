@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import Settings from './Settings';
 import { getSetting, setSetting } from '@/shared/config';
@@ -443,4 +443,37 @@ test('the keys move through button rows and select rows without changing a choic
   key('ArrowLeft');
   key('ArrowLeft');
   expect(view.container.querySelector('.settingsView__tab--focused')).toBeInTheDocument();
+});
+
+test('a newer release is announced on the Data & About tab and in the About text on webOS', async () => {
+  vi.stubGlobal('PalmServiceBridge', class {});
+  vi.stubGlobal('APP_VERSION', '1.2.0');
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ tag_name: 'v1.3.0' }))));
+  const view = render(<Settings {...callbacks()} />);
+  await waitFor(() => expect(view.container.querySelector('.settingsView__tabDot')).toBeInTheDocument());
+  const tabs = [...view.container.querySelectorAll('.settingsView__tab')];
+  expect(tabs.map((tab) => Boolean(tab.querySelector('.settingsView__tabDot')))).toEqual([...tabs.slice(0, -1).map(() => false), true]);
+  fireEvent.click(screen.getByText('Data & About'));
+  expect(view.container.querySelector('.settingsView__update')).toHaveTextContent('Version 1.3.0 is available. You can update it in Homebrew Channel.');
+  act(() => { setSetting('uiLanguage', 'de'); });
+  expect(view.container.querySelector('.settingsView__update')).toHaveTextContent('Version 1.3.0 ist verfügbar. Du kannst sie im Homebrew Channel aktualisieren.');
+});
+
+test('nothing about an update shows while the app is current or in a browser', async () => {
+  vi.stubGlobal('APP_VERSION', '1.2.0');
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ tag_name: 'v1.3.0' }))));
+  const browser = render(<Settings {...callbacks()} />);
+  fireEvent.click(screen.getByText('Data & About'));
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+  expect(browser.container.querySelector('.settingsView__tabDot')).not.toBeInTheDocument();
+  expect(browser.container.querySelector('.settingsView__update')).not.toBeInTheDocument();
+  browser.unmount();
+
+  vi.stubGlobal('PalmServiceBridge', class {});
+  localStorage.clear();
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ tag_name: 'v1.2.0' }))));
+  const current = render(<Settings {...callbacks()} />);
+  fireEvent.click(screen.getByText('Data & About'));
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+  expect(current.container.querySelector('.settingsView__update')).not.toBeInTheDocument();
 });
