@@ -14,6 +14,7 @@ import { clearHomeCache } from '@/entities/conference';
 import { getSetting, setSetting, useSetting } from '@/shared/config';
 import { Spinner } from '@/shared/ui';
 import { AboutCat } from './AboutCat';
+import { useUpdateAvailable } from '../model/useUpdateAvailable';
 import { useTranslation } from '@/shared/i18n';
 import { buttonColors, paletteFor } from '@/shared/config';
 
@@ -381,6 +382,7 @@ const Settings = React.memo(function Settings({ onClose, onFocusSidebar, sidebar
   const t = useTranslation();
   const [iconVariant] = useSetting('iconVariant');
   const [railStyle] = useSetting('railStyle');
+  const update = useUpdateAvailable();
   const [tabIndex, setTabIndex] = useState(0);
   const tabsRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
@@ -579,6 +581,7 @@ const Settings = React.memo(function Settings({ onClose, onFocusSidebar, sidebar
           >
             <span className="settingsView__tabIcon"><NavIcon name={item.iconName} filled={isFilled(iconVariant, index === tabIndex)} /></span>
             <span className="settingsView__tabLabel">{t(item.label)}</span>
+            {item.about && update && <span className="settingsView__tabDot" aria-hidden="true" />}
           </div>
         ))}
       </nav>
@@ -610,6 +613,7 @@ const Settings = React.memo(function Settings({ onClose, onFocusSidebar, sidebar
         {tab.about && (
           <div className="settingsView__group">
             <h3 className="settingsView__groupTitle">{t('About')}</h3>
+            {update && <p className="settingsView__update">{t('Version {version} is available. You can update it in Homebrew Channel.', { version: update })}</p>}
             <p className="settingsView__about">{t('CCCBib made with ♥.')} {APP_ID} {APP_VERSION}.<br />{t('Powered by media.ccc.de. Sponsor and help if you can!')}<br />Ewige Blumenkraft! <AppleGlyph pixelated={iconVariant === 'pixelated'} /></p>
           </div>
         )}

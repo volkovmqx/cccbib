@@ -2556,6 +2556,7 @@ html[data-theme='terminal'] .settingsView__tabsTitle::after {
 }
 
 .settingsView__tab {
+  position: relative;
   display: flex;
   align-items: center;
   margin: 0.4rem 2rem;
@@ -2591,6 +2592,20 @@ html[data-theme='terminal'] .settingsView__tabsTitle::after {
 
 .settingsView__tabLabel {
   margin-left: 1.6rem;
+}
+
+.settingsView__tabDot {
+  position: absolute;
+  top: 1rem;
+  right: 1.4rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.settingsView__tab--focused .settingsView__tabDot {
+  background: var(--btn-fg);
 }
 
 .settingsView__content {
@@ -2781,6 +2796,14 @@ html[data-text-large='true'] .settingsView__select {
   border-top: 3px solid currentColor;
   border-left: 3px solid currentColor;
   box-sizing: border-box;
+}
+
+.settingsView__update {
+  margin: 1.6rem 0 0;
+  padding: 0 2.4rem;
+  font-size: calc(var(--font-size-base) * var(--settings-text));
+  font-weight: 600;
+  color: var(--accent-text);
 }
 
 .settingsView__about {
@@ -3631,6 +3654,10 @@ html[data-webos] .conferenceView__gridLoading {
     background: transparent;
     box-shadow: none;
     color: var(--menu-active);
+  }
+
+  .settingsView__tab--focused .settingsView__tabDot {
+    background: var(--accent);
   }
 
   .settingsView__tab:active {
