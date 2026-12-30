@@ -160,10 +160,11 @@ export class Simulator {
     this.browser = undefined;
     if (this.child?.pid) {
       const pid = this.child.pid;
-      try { process.kill(-pid, 'SIGTERM'); } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ESRCH') throw error; }
+      // Only the main process: it writes localStorage to disk on the way out and needs its helper processes for that.
+      this.child.kill('SIGTERM');
       await new Promise<void>(resolve => {
         if (this.child?.exitCode !== null) { resolve(); return; }
-        const timer = setTimeout(resolve, 3000);
+        const timer = setTimeout(resolve, 10_000);
         this.child?.once('exit', () => { clearTimeout(timer); resolve(); });
       });
       try { process.kill(-pid, 'SIGKILL'); } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ESRCH') throw error; }
