@@ -19,6 +19,8 @@ export const SEARCH_LECTURES = `
       title
       persons
       duration
+      date
+      releaseDate
       description
       viewCount
       originalLanguage

@@ -4,12 +4,13 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { IconHeartOff } from '@tabler/icons-react';
 import { Player } from '@/widgets/player';
 import { ListView } from '@/shared/ui';
-import { useTranslation } from '@/shared/i18n';
-import { useFocusedTalk } from '@/entities/talk';
+import { useLanguage, useTranslation } from '@/shared/i18n';
+import { formatDuration, formatTalkDate, useFocusedTalk } from '@/entities/talk';
 import { readWatchlist } from '@/features/watchlist';
 
 const WatchlistView = React.memo(function WatchlistView({ onClose, onFocusSidebar, sidebarFocused, setIsPlayerFullscreen }: PlaybackPageProps) {
   const t = useTranslation();
+  const language = useLanguage();
   const [watchlist, setWatchlist] = useState<Talk[]>(readWatchlist);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [selectedEvent, setSelectedEvent] = useState<Talk | null>(null);
@@ -36,20 +37,23 @@ const WatchlistView = React.memo(function WatchlistView({ onClose, onFocusSideba
   const renderItem = useCallback((event: Talk, _index: number, near: boolean) => (
     <>
       {event.images?.thumbUrl && (
-        <img
-          src={near ? event.images.thumbUrl : undefined}
-          alt={near ? event.title : ''}
-          className="watchlistView__thumbnail"
-        />
+        <div className="rowPicture">
+          <img
+            src={near ? event.images.thumbUrl : undefined}
+            alt={near ? event.title : ''}
+            className="watchlistView__thumbnail"
+          />
+          {event.duration > 0 && <span className="durationBadge">{formatDuration(event.duration)}</span>}
+        </div>
       )}
       <div className="watchlistView__info">
         <div className="watchlistView__title">{event.title}</div>
         <div className="watchlistView__meta">
-          {event.conference_title && <span>{event.conference_title}</span>}
+          {[event.conference_title, !event.images?.thumbUrl && event.duration > 0 && formatDuration(event.duration), formatTalkDate(language, event)].filter(Boolean).join(' • ')}
         </div>
       </div>
     </>
-  ), []);
+  ), [language]);
 
   return (
     <>

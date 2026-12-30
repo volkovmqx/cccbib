@@ -1,4 +1,5 @@
-import type { Recording } from '../model/types';
+import type { Recording, Talk } from '../model/types';
+import { formatDay } from '@/shared/i18n';
 
 // Returns [recording, recordingLanguage] for best matching video
 export function getVideo(videos: Recording[], preferredLanguage = 'deu'): [Recording | null, string | null | undefined] {
@@ -104,6 +105,9 @@ export const formatDuration = (seconds: number) => {
   const rest = String(total % 60).padStart(2, '0');
   return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`;
 };
+
+// The day the talk was held, which is what media.ccc.de shows, a few old talks only have the day they were published
+export const formatTalkDate = (language: string, talk: Pick<Talk, 'date' | 'releaseDate'>) => formatDay(language, talk.date || talk.releaseDate || '');
 
 export const formatSeconds = (s: number) => [Math.trunc(s / 60 / 60), Math.trunc(s / 60 % 60), Math.trunc(s % 60)].join(':').replace(/\b(\d)\b/g, '0$1');
 

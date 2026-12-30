@@ -147,6 +147,8 @@ export const Player = React.memo(function Player({ event, conferenceTitle, onClo
       title: event.title,
       description: event.description,
       duration: event.duration,
+      date: event.date,
+      releaseDate: event.releaseDate,
       persons: event.persons,
       viewCount: event.viewCount,
       conference_title: conferenceTitle,

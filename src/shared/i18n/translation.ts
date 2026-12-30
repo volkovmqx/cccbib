@@ -78,6 +78,16 @@ export const formatNumber = (language: string, value: number) => {
   return format.format(value);
 };
 
+const dayFormats = new Map<string, Intl.DateTimeFormat>();
+// The day as it was written, so a TV in another time zone does not show the day before or after, and never broken over two lines
+export const formatDay = (language: string, value: string) => {
+  const day = new Date(`${value.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(day.getTime())) return '';
+  let format = dayFormats.get(language);
+  if (!format) dayFormats.set(language, format = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }));
+  return format.format(day).replace(/ /g, '\u00a0');
+};
+
 export function initLanguage() {
   const apply = () => {
     document.documentElement.lang = resolveLanguage(getSetting('uiLanguage'));

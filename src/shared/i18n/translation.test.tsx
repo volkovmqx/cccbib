@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { detectLanguage, formatNumber, initLanguage, resolveLanguage, t, translate, useTranslation } from './translation';
+import { detectLanguage, formatDay, formatNumber, initLanguage, resolveLanguage, t, translate, useTranslation } from './translation';
 import { setSetting } from '@/shared/config';
 
 test('translation detects supported locales and preserves unknown text and placeholders', () => {
@@ -76,4 +76,11 @@ test('the language of the saved setting is loaded at start and when it changes',
   await fresh.loadActiveLanguage();
   expect(fresh.translate('it', 'Loading')).not.toBe('Loading');
   stop();
+});
+
+test('a day is written in the language of the app, stays the day it was given in, and text that is no date gives nothing', () => {
+  expect(formatDay('en', '2026-12-29T23:30:00+01:00')).toBe('Dec\u00a029,\u00a02026');
+  expect(formatDay('en', '2026-12-30T00:15:00+01:00')).toBe('Dec\u00a030,\u00a02026');
+  expect(formatDay('de', '2026-12-29')).toBe('29.\u00a0Dez.\u00a02026');
+  for (const value of ['', 'soon', '2026-13-45']) expect(formatDay('en', value)).toBe('');
 });

@@ -19,5 +19,6 @@ export function isTalk(value: unknown): value is Talk {
     && (value.subtitles === undefined || (Array.isArray(value.subtitles) && value.subtitles.every(isSource)))
     && optionalString(value.slug) && (value.description === null || optionalString(value.description)) && optionalString(value.conference_title)
     && optionalNumber(value.viewCount)
+    && optionalString(value.date ?? undefined) && optionalString(value.releaseDate ?? undefined)
     && (value.detailsChecked === undefined || typeof value.detailsChecked === 'boolean');
 }

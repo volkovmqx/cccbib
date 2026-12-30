@@ -8,8 +8,11 @@ import { readWatchlist, writeWatchlist } from '@/features/watchlist';
 const MAX_LOOKUPS = 40;
 const PARALLEL = 3;
 
-const needsDetails = (event: Talk) => Boolean(isTalk(event) && !event.detailsChecked
-  && (!event.slug || event.videos.some((video) => video.url && video.width && !video.height)));
+interface Details { slug?: string; date: string | null; releaseDate: string | null; heights: Map<string, number> }
+
+// Talks saved before the app knew dates have none, null means the API has none either
+const needsDetails = (event: Talk) => Boolean(isTalk(event) && (event.date === undefined || (!event.detailsChecked
+  && (!event.slug || event.videos.some((video) => video.url && video.width && !video.height)))));
 
 function readHistoryStore() {
   try {
@@ -20,7 +23,7 @@ function readHistoryStore() {
   }
 }
 
-async function fetchDetails(guid: string) {
+async function fetchDetails(guid: string): Promise<Details | null> {
   const response = await fetch(`${API_BASE}/events/${encodeURIComponent(guid)}`, { headers: { Accept: 'application/json' } });
   if (!response.ok) return null;
   const data = await response.json() as RestTalk;
@@ -28,14 +31,16 @@ async function fetchDetails(guid: string) {
   (data.recordings || []).forEach((recording) => {
     if (recording.recording_url && recording.height) heights.set(recording.recording_url, recording.height);
   });
-  return { slug: data.slug, heights };
+  return { slug: data.slug, date: data.date ?? null, releaseDate: data.release_date ?? null, heights };
 }
 
-function withDetails(event: Talk, details: { slug?: string; heights: Map<string, number> }) {
+function withDetails(event: Talk, details: Details) {
   if (!needsDetails(event)) return event;
   return {
     ...event,
     slug: event.slug || details.slug,
+    date: event.date ?? details.date,
+    releaseDate: event.releaseDate ?? details.releaseDate,
     detailsChecked: true,
     videos: event.videos.map((video) => (!video.height && details.heights.has(video.url) ? { ...video, height: details.heights.get(video.url) } : video)),
   };
@@ -47,7 +52,7 @@ export async function backfillTalkDetails() {
   const guids = [...new Set(events.filter(needsDetails).map((event) => event.guid))].slice(0, MAX_LOOKUPS);
   if (guids.length === 0) return;
 
-  const found = new Map<string, { slug?: string; heights: Map<string, number> }>();
+  const found = new Map<string, Details>();
   for (let start = 0; start < guids.length; start += PARALLEL) {
     await Promise.all(guids.slice(start, start + PARALLEL).map(async (guid) => {
       try {

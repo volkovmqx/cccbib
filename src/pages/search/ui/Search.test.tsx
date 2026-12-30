@@ -11,7 +11,7 @@ beforeEach(() => { vi.useFakeTimers(); vi.mocked(getCachedSearch).mockReturnValu
 
 test('search debounces input, selects results, and moves focus with remote keys', async () => {
   const props = callbacks();
-  const results = [talk(), talk({ guid: 'second', title: 'Second', images: {}, viewCount: 0, duration: 0, persons: [] })];
+  const results = [talk(), talk({ guid: 'second', title: 'Second', images: {}, viewCount: 0, duration: 65, persons: [] })];
   vi.mocked(searchLectures).mockResolvedValue(results);
   const view = render(<Search {...props} />);
   const input = screen.getByRole('textbox') as HTMLInputElement;
@@ -21,6 +21,7 @@ test('search debounces input, selects results, and moves focus with remote keys'
   expect(screen.getByRole('status')).toBeInTheDocument();
   await act(async () => { await vi.advanceTimersByTimeAsync(200); });
   expect(screen.getByText('Test talk')).toBeVisible();
+  expect([...view.container.querySelectorAll('.durationBadge, .itemMeta')].map((element) => element.textContent)).toEqual(['10:00', 'Test conference • Dec\u00a029,\u00a02026 • Speaker', 'Test conference • 1:05 • Dec\u00a029,\u00a02026']);
   fireEvent.click(screen.getByText('Second'));
   expect(props.onSelectEvent).toHaveBeenCalledWith(results[1]);
   for (const key of ['ArrowDown', 'ArrowUp', 'ArrowUp', 'ArrowDown', 'Enter']) fireEvent.keyDown(window, { key });

@@ -251,8 +251,56 @@ body {
   height: calc(90px * var(--tile-scale, 1));
   object-fit: cover;
   border-radius: var(--border-radius-sm);
+}
+
+.rowPicture {
+  position: relative;
   margin-right: 15px;
   flex-shrink: 0;
+  align-self: flex-start;
+}
+
+.rowPicture > img {
+  display: block;
+}
+
+.rowPicture > .durationBadge {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  padding: 1px 7px;
+}
+
+/* === FACTS ON A PICTURE === */
+.durationBadge,
+.embla__slide__icons {
+  padding: 3px 9px;
+  border-radius: var(--border-radius-sm);
+  background: rgba(0, 0, 0, 0.78);
+}
+
+.durationBadge {
+  color: #fff;
+  font-size: calc(20px * var(--text-scale, 1));
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tileFacts {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  z-index: 2;
+}
+
+/* The progress of a started talk runs along the bottom of the picture */
+.embla__slide__media .tileFacts {
+  right: 16px;
+  bottom: 22px;
 }
 
 /* === SHARED INFO/TITLE/META === */
@@ -479,15 +527,9 @@ body {
 }
 
 .embla__slide__icons {
-  position: absolute;
-  bottom: 22px;
-  right: 16px;
   display: flex;
   align-items: center;
-  padding: 6px 12px;
-  border-radius: var(--border-radius-md);
-  background: rgba(0, 0, 0, 0.7);
-  z-index: 2;
+  margin-right: 8px;
 }
 
 .embla__slide__icons svg {
@@ -545,12 +587,12 @@ body {
 }
 
 .slide-icon {
-  width: calc(42px * var(--icon-scale, 1));
-  height: calc(42px * var(--icon-scale, 1));
+  width: calc(26px * var(--icon-scale, 1));
+  height: calc(26px * var(--icon-scale, 1));
 }
 
 .slide-icon--mr {
-  margin-right: 14px;
+  margin-right: 8px;
 }
 
 .preview {
@@ -1638,6 +1680,13 @@ html[data-nav-indicator='contrast'] .sidebarItem--selected:not(.sidebarItem--hig
   line-height: 1.3;
 }
 
+.conferenceView__gridItem__meta {
+  margin: -4px 10px 12px;
+  color: var(--text-muted);
+  font-size: calc(20px * var(--text-scale, 1));
+  line-height: 1.3;
+}
+
 /* === WATCHLIST VIEW === */
 .watchlistView__count {
   margin: 10px 0 0 0;
@@ -1891,6 +1940,7 @@ html[data-theme='chicago'] .active .embla__slide__img {
 }
 
 html[data-theme='chicago'] .embla__slide__icons,
+html[data-theme='chicago'] .durationBadge,
 html[data-theme='chicago'] .embla__slide__progress {
   border-radius: 0;
 }
@@ -2417,6 +2467,7 @@ html[data-theme='btx'] .settingsView__tab,
 html[data-theme='btx'] .sidebarItem,
 html[data-theme='btx'] .embla__slide__img,
 html[data-theme='btx'] .embla__slide__icons,
+html[data-theme='btx'] .durationBadge,
 html[data-theme='btx'] .embla__slide__progress,
 html[data-theme='btx'] .searchInput input {
   border-radius: 0;
@@ -2453,6 +2504,7 @@ html[data-theme='bbs'] .settingsView__tab,
 html[data-theme='bbs'] .sidebarItem,
 html[data-theme='bbs'] .embla__slide__img,
 html[data-theme='bbs'] .embla__slide__icons,
+html[data-theme='bbs'] .durationBadge,
 html[data-theme='bbs'] .embla__slide__progress,
 html[data-theme='bbs'] .searchInput input {
   border-radius: 0;
@@ -3434,8 +3486,13 @@ html[data-webos] .conferenceView__gridLoading {
   }
 
   .slide-icon {
-    width: calc(28px * var(--icon-scale, 1));
-    height: calc(28px * var(--icon-scale, 1));
+    width: calc(20px * var(--icon-scale, 1));
+    height: calc(20px * var(--icon-scale, 1));
+  }
+
+  .durationBadge,
+  .conferenceView__gridItem__meta {
+    font-size: calc((0.8vw + 8px) * var(--text-scale, 1));
   }
 
   .carouselTitle,
@@ -3501,6 +3558,9 @@ html[data-webos] .conferenceView__gridLoading {
   .watchlistView__thumbnail {
     width: calc((10vw + 70px) * var(--tile-scale, 1));
     height: calc((10vw + 70px) * var(--tile-scale, 1) * 0.5625);
+  }
+
+  .rowPicture {
     margin-right: 12px;
   }
 
