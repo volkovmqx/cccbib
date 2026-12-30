@@ -17,12 +17,12 @@ const conferences = Array.from({ length: 8 }, (_, index) => ({
 const restTalk = { ...talk, length: talk.duration, thumb_url: talk.images.thumbUrl, poster_url: talk.images.posterUrl,
   recordings: [...talk.videos, ...subtitles].map(r => ({ recording_url: r.url, mime_type: r.mimeType, language: r.language, width: r.width, height: r.height })) };
 
-const mirrorRow = (base, share) => `<tr><td>1.</td><td>Mirror</td><td><a href="${base}file.webm">${base}</a></td><td>DE</td><td>EU</td><td>1 Km</td><td>${share}</td></tr>`;
-const mirrorList = `<h3>Mirrors</h3><table><tbody>${mirrorRow('https://ffmuc.media.ccc.de/', '60%')}${mirrorRow('https://berlin-ak.media.ccc.de/', '30%')}${mirrorRow('https://ftp.fau.de/cdn.media.ccc.de/', '10%')}</tbody></table><h3>Excluded Mirrors</h3><table></table>`;
+const mirrorList = JSON.stringify({ MirrorList: [['https://ffmuc.media.ccc.de/', 60], ['https://berlin-ak.media.ccc.de/', 30], ['https://ftp.fau.de/cdn.media.ccc.de/', 10]]
+  .map(([HttpURL, ComputedScore]) => ({ HttpURL, ComputedScore, Enabled: true })) });
 
 function fixture(url, postData = '', method = 'GET') {
   const parsed = new URL(url);
-  if (parsed.hostname === 'cdn.media.ccc.de' && parsed.search === '?mirrorlist') return { contentType: 'text/html', body: mirrorList };
+  if (parsed.hostname === 'cdn.media.ccc.de' && parsed.search === '?mirrorlist') return { contentType: 'application/json', body: mirrorList };
   if (parsed.hostname === 'api.github.com' && parsed.pathname === '/repos/volkovmqx/cccbib/releases/latest') return { contentType: 'application/json', body: JSON.stringify({ tag_name: 'v1.0.0' }) };
   if (!['media.ccc.de', 'api.media.ccc.de', 'static.media.ccc.de'].includes(parsed.hostname)) return null;
   if (method === 'OPTIONS') return { status: 204, contentType: 'text/plain', body: '' };
