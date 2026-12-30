@@ -509,6 +509,8 @@ test('a carousel without handlers shows its slides and ignores the pointer, and 
   fireEvent.click(slide);
   expect(view.container.querySelectorAll('.slide-icon')).toHaveLength(1);
   expect(view.container.querySelector('.slide-icon--mr')).toBeNull();
+  expect(view.container.querySelector('.durationBadge')).toHaveTextContent('10:00');
+  expect(view.container.querySelector('.embla__slide__meta')).toHaveTextContent('Dec 29, 2026 • Speaker');
 });
 
 test.each([[false, true], [true, false]])('on a touch screen %s only the picture of a tile opens the player: text opens it %s', async (touch, textOpens) => {

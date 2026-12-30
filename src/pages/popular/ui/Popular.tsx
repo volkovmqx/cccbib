@@ -5,7 +5,7 @@ import { useQuery } from '@/shared/api';
 import { GET_RECENT_CONFERENCES, RECENT_KEY, mergeRecent } from '@/entities/conference';
 import { Player } from '@/widgets/player';
 import { ListView } from '@/shared/ui';
-import { formatSeconds, useFocusedTalk } from '@/entities/talk';
+import { formatDuration, formatTalkDate, useFocusedTalk } from '@/entities/talk';
 import { useTranslation, useLanguage, formatNumber } from '@/shared/i18n';
 
 const PopularView = React.memo(function PopularView({ onClose, onFocusSidebar, sidebarFocused, setIsPlayerFullscreen }: PlaybackPageProps) {
@@ -50,21 +50,25 @@ const PopularView = React.memo(function PopularView({ onClose, onFocusSidebar, s
   const renderItem = useCallback((video: Talk, _index: number, near: boolean) => (
     <>
       {video.images.thumbUrl && (
-        <img
-          src={near ? video.images.thumbUrl : undefined}
-          alt={near ? video.title : ''}
-          className="popularView__thumbnail"
-        />
+        <div className="rowPicture">
+          <img
+            src={near ? video.images.thumbUrl : undefined}
+            alt={near ? video.title : ''}
+            className="popularView__thumbnail"
+          />
+          {video.duration > 0 && <span className="durationBadge">{formatDuration(video.duration)}</span>}
+        </div>
       )}
       <div className="popularView__info">
         <div className="popularView__title">{video.title}</div>
         <div className="popularView__meta">
-          {video.conference_title && <span>{video.conference_title}</span>}
-          {video.duration && <span> • {formatSeconds(video.duration)}</span>}
-          {video.viewCount && <span> • {t('{count} views', { count: formatNumber(language, video.viewCount) })}</span>}
-          {video.persons && video.persons.length > 0 && (
-            <span> • {video.persons.join(', ')}</span>
-          )}
+          {[
+            video.conference_title,
+            !video.images.thumbUrl && video.duration > 0 && formatDuration(video.duration),
+            formatTalkDate(language, video),
+            video.viewCount && t('{count} views', { count: formatNumber(language, video.viewCount) }),
+            (video.persons || []).join(', '),
+          ].filter(Boolean).join(' • ')}
         </div>
       </div>
     </>

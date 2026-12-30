@@ -1,1 +1,1 @@
-export { formatNumber, initLanguage, loadActiveLanguage, t, useLanguage, useTranslation } from './translation';
+export { formatDay, formatNumber, initLanguage, loadActiveLanguage, t, useLanguage, useTranslation } from './translation';

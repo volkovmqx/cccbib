@@ -14,6 +14,9 @@ test('API conversion supplies arrays, languages, and recording types', () => {
   expect(fromRest({ guid: 'g', title: 'Title', recordings: [{ recording_url: 'video', mime_type: 'video/mp4', size: 103 }] }).videos[0].size).toBe(103);
   expect(rest.subtitles?.[0].language).toBe('eng');
   expect(fromRest({ guid: 'g', title: 'Title', duration: 20 })).toMatchObject({ duration: 20, persons: [], videos: [], subtitles: [] });
+  const dates = { date: '2026-12-29', releaseDate: '2026-12-30' };
+  expect(fromGraphql({ ...value, ...dates })).toMatchObject(dates);
+  expect(fromRest({ guid: 'g', title: 'Title', date: dates.date, release_date: dates.releaseDate })).toMatchObject(dates);
   const source = { ...value.videos[0], language: '' };
   expect(fromGraphql({ ...value, videos: [source], subtitles: [{ ...source, mimeType: 'text/vtt' }], originalLanguage: 'fra' }).videos[0].language).toBe('fra');
   expect(fromGraphql({ ...value, videos: [source] }).videos[0].language).toBe('eng');

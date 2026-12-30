@@ -7,6 +7,7 @@ test('saved talks accept complete records and missing optional metadata', () => 
   expect(isTalk({ guid: 'old', title: 'Older talk', duration: 0, persons: [], images: {}, videos: [] })).toBe(true);
   expect(isTalk(talk({ viewCount: 0, detailsChecked: false }))).toBe(true);
   expect(isTalk(talk({ description: null }))).toBe(true);
+  expect(isTalk(talk({ date: null, releaseDate: null }))).toBe(true);
   expect(isTalk(talk({ videos: [{ url: 'video', mimeType: 'video/webm', language: 'eng' }],
     subtitles: [{ url: 'subtitles', mimeType: 'text/vtt', language: 'eng' }] }))).toBe(true);
 });
@@ -34,6 +35,7 @@ test.each([
   { ...talk(), subtitles: {} }, { ...talk(), subtitles: [null] },
   { ...talk(), slug: 1 }, { ...talk(), description: {} }, { ...talk(), conference_title: false },
   { ...talk(), viewCount: '12' }, { ...talk(), detailsChecked: 'yes' },
+  { ...talk(), date: 1798624290 }, { ...talk(), releaseDate: {} },
 ])('malformed saved talk data is rejected: %j', value => {
   expect(isTalk(value)).toBe(false);
 });

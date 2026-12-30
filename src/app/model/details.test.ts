@@ -26,6 +26,18 @@ test('details backfill updates old watchlist and history records without changin
   window.removeEventListener('playbackHistoryUpdate', updated);
 });
 
+test('details backfill gives talks saved without a date theirs once, also when the API has none', async () => {
+  const undated = { date: undefined, releaseDate: undefined, detailsChecked: true };
+  writeWatchlist([talk({ guid: 'held', ...undated }), talk({ guid: 'none', ...undated })]);
+  replacePlaybackHistory([{ event: talk({ guid: 'held', ...undated }), positionSeconds: 100, durationSeconds: 600 }]);
+  const dates = { date: '2026-12-29T23:30:00+01:00', release_date: '2026-12-30T00:00:00+01:00' };
+  vi.stubGlobal('fetch', vi.fn().mockImplementation(async (url: string) => json(url.endsWith('/held') ? dates : {})));
+  await backfillTalkDetails(); await backfillTalkDetails();
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(readWatchlist()).toMatchObject([{ date: dates.date, releaseDate: dates.release_date }, { date: null, releaseDate: null }]);
+  expect(readPlaybackHistory()).toMatchObject([{ event: { date: dates.date }, positionSeconds: 100 }]);
+});
+
 test('details backfill tolerates failed requests and invalid saved history', async () => {
   const old = talk({ slug: undefined });
   writeWatchlist([old]);

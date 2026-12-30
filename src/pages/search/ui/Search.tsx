@@ -2,15 +2,16 @@ import type { Talk } from '@/entities/talk';
 import type { PageProps } from '@/shared/ui';
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { isPointerDriven, pointerMoved, revealInList, useWindowEvent } from '@/shared/lib';
-import { formatSeconds, useFocusedTalk } from '@/entities/talk';
+import { formatDuration, formatTalkDate, useFocusedTalk } from '@/entities/talk';
 import { searchLectures, getCachedSearch, normalizeQuery } from '../api/search';
 import { Spinner } from '@/shared/ui';
-import { useTranslation } from '@/shared/i18n';
+import { useLanguage, useTranslation } from '@/shared/i18n';
 
 const SEARCH_DEBOUNCE_MS = 200;
 
 const Search = React.memo(function Search({ onClose, onSelectEvent, onFocusSidebar, sidebarFocused, playerIsOpen = false }: PageProps & { onSelectEvent: (talk: Talk) => void; playerIsOpen?: boolean }) {
   const t = useTranslation();
+  const language = useLanguage();
   const [query, setQuery] = useState('');
   const [submitCount, setSubmitCount] = useState(0);
   const [results, setResults] = useState<Talk[]>([]);
@@ -164,26 +165,21 @@ const Search = React.memo(function Search({ onClose, onSelectEvent, onFocusSideb
                   onMouseMove={(e) => { if (pointerMoved(e)) setSelectedIndex(index); }}
                 >
                   {event.images.thumbUrl && (
-                    <img
-                      src={event.images.thumbUrl}
-                      alt={event.title}
-                      className="thumbnail"
-                      loading="lazy"
-                      decoding="async"
-                    />
+                    <div className="rowPicture">
+                      <img
+                        src={event.images.thumbUrl}
+                        alt={event.title}
+                        className="thumbnail"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      {event.duration > 0 && <span className="durationBadge">{formatDuration(event.duration)}</span>}
+                    </div>
                   )}
                   <div className="itemInfo">
                     <div className="itemTitle">{event.title}</div>
                     <div className="itemMeta">
-                      {event.conference_title && (
-                        <span>{event.conference_title}</span>
-                      )}
-                      {event.duration && (
-                        <span> • {formatSeconds(event.duration)}</span>
-                      )}
-                      {event.persons && event.persons.length > 0 && (
-                        <span> • {event.persons.join(', ')}</span>
-                      )}
+                      {[event.conference_title, !event.images.thumbUrl && event.duration > 0 && formatDuration(event.duration), formatTalkDate(language, event), event.persons.join(', ')].filter(Boolean).join(' • ')}
                     </div>
                   </div>
                 </div>

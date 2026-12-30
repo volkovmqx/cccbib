@@ -6,11 +6,11 @@ import { isPointerDriven, pointerMoved, useMediaQuery, usePageTitle, useWindowEv
 import { graphqlRequest, updateQuery, useQuery } from '@/shared/api';
 import { useSetting } from '@/shared/config';
 import { GET_CONFERENCE, mergeLectures } from '@/entities/conference';
-import { useFocusedTalk } from '@/entities/talk';
+import { formatDuration, formatTalkDate, useFocusedTalk } from '@/entities/talk';
 import { Preview } from '@/widgets/talk-preview';
 import { Player } from '@/widgets/player';
 import { LoadingScreen, PageScrollbar, Spinner } from '@/shared/ui';
-import { useTranslation } from '@/shared/i18n';
+import { useLanguage, useTranslation } from '@/shared/i18n';
 
 const GRID_TILE_WIDTH = 400;
 const GRID_GAP = 16;
@@ -18,13 +18,14 @@ const PAGE_RETRIES = 3;
 const PAGE_RETRY_MS = 3000;
 
 interface GridTileProps {
-  event: Talk; index: number; active: boolean; touch: boolean; compact: boolean;
+  event: Talk; index: number; active: boolean; touch: boolean; compact: boolean; language: string;
   selectedRef: React.RefObject<HTMLDivElement | null> | null;
   onOpen: (index: number) => void; onHover: (index: number) => void;
 }
 
 // A key press changes two tiles, so the others keep their markup
-const GridTile = React.memo(function GridTile({ event, index, active, touch, compact, selectedRef, onOpen, onHover }: GridTileProps) {
+const GridTile = React.memo(function GridTile({ event, index, active, touch, compact, language, selectedRef, onOpen, onHover }: GridTileProps) {
+  const date = formatTalkDate(language, event);
   return (
     <div
       ref={selectedRef}
@@ -39,8 +40,10 @@ const GridTile = React.memo(function GridTile({ event, index, active, touch, com
           className="conferenceView__gridItem__img"
           loading="lazy"
         />
+        {event.duration > 0 && <span className="tileFacts durationBadge">{formatDuration(event.duration)}</span>}
       </div>
       <div className="conferenceView__gridItem__title">{event.title}</div>
+      {date && <div className="conferenceView__gridItem__meta">{date}</div>}
       {compact && event.description && <div className="conferenceView__gridItem__description">{event.description}</div>}
     </div>
   );
@@ -48,6 +51,7 @@ const GridTile = React.memo(function GridTile({ event, index, active, touch, com
 
 const ConferenceView = React.memo(function ConferenceView({ conferenceId, onFocusSidebar, sidebarFocused, setIsPlayerFullscreen, onClose }: PlaybackPageProps & { conferenceId: string }) {
   const t = useTranslation();
+  const language = useLanguage();
   const phone = useMediaQuery('(max-width: 599px)');
   const compact = useMediaQuery('(max-width: 900px)');
   const touch = useMediaQuery('(max-width: 1279px) and (hover: none)');
@@ -196,9 +200,11 @@ const ConferenceView = React.memo(function ConferenceView({ conferenceId, onFocu
         const item = selectedItemRef.current;
         const headerOffset = 70;
 
-        const itemTop = item.offsetTop - headerOffset;
-        const itemBottom = item.offsetTop + item.offsetHeight;
+        // offsetTop counts from the grid, which leaves out the title above it
         const containerScrollTop = container.scrollTop;
+        const top = item.getBoundingClientRect().top - container.getBoundingClientRect().top + containerScrollTop;
+        const itemTop = top - headerOffset;
+        const itemBottom = top + item.offsetHeight;
         const containerHeight = container.clientHeight;
 
         if (itemTop < containerScrollTop) {
@@ -330,6 +336,7 @@ const ConferenceView = React.memo(function ConferenceView({ conferenceId, onFocu
                 active={startIndex + i === activeEvent}
                 touch={touch}
                 compact={compact}
+                language={language}
                 selectedRef={startIndex + i === activeEvent ? selectedItemRef : null}
                 onOpen={openTalk}
                 onHover={setActiveEvent}

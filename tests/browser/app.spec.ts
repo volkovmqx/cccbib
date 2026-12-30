@@ -342,7 +342,7 @@ test('the page title names the app, then the open conference, then the talk, and
 
 async function openLongConference(page: Page, count = 90) {
   await start(page, {});
-  const lectures = Array.from({ length: count }, (_, index) => ({ guid: `many-${index}`, slug: `many-${index}`, title: `Many talk ${index}`, description: '', duration: 600, viewCount: 1, persons: [], conference_title: 'Big conference', images: { thumbUrl: 'https://static.media.ccc.de/fixture.svg', posterUrl: 'https://static.media.ccc.de/fixture.svg' }, videos: [], subtitles: [] }));
+  const lectures = Array.from({ length: count }, (_, index) => ({ guid: `many-${index}`, slug: `many-${index}`, title: `Many talk ${index}`, description: '', duration: 600, date: '2026-12-29T23:30:00+01:00', viewCount: 1, persons: [], conference_title: 'Big conference', images: { thumbUrl: 'https://static.media.ccc.de/fixture.svg', posterUrl: 'https://static.media.ccc.de/fixture.svg' }, videos: [], subtitles: [] }));
   await page.route('https://media.ccc.de/graphql', async (route) => {
     const body = route.request().postData() || '';
     if (!/conference\(/.test(body) || /conferencesRecent|lectureSearch|lectureSubtitles/.test(body)) { await route.fallback(); return; }
@@ -374,6 +374,21 @@ test.describe('a long conference', () => {
       expect(await page.locator('.conferenceView__gridItem').count()).toBeLessThan(40);
     });
   }
+
+  test('the tile the remote moves to is fully in view, from the title bar down to its date', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await openLongConference(page);
+    const hidden = () => page.evaluate(() => {
+      const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const tile = box('.conferenceView__gridItem--active');
+      return Math.max(0, box('.conferenceView__gridItem--active .conferenceView__gridItem__meta').bottom - innerHeight, tile.bottom - innerHeight, box('.conferenceView__header').bottom - tile.top);
+    });
+    for (const key of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowUp', 'ArrowUp']) {
+      await page.keyboard.press(key);
+      await page.waitForTimeout(200);
+      expect(await hidden()).toBeLessThan(2);
+    }
+  });
 
   test('the conference bar starts at the top of the screen like the home bar, follows the grid and can be dragged', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });

@@ -4,7 +4,7 @@ const path = require('node:path');
 const recording = { url: 'https://static.media.ccc.de/fixture.webm', mimeType: 'video/webm', language: 'deu', width: 160, height: 120, size: 1 };
 const subtitles = [{ url: 'https://static.media.ccc.de/fixture.vtt', mimeType: 'text/vtt', language: 'eng' }];
 const talk = {
-  guid: 'talk', slug: 'talk', title: 'Fixture talk', description: 'Fixture description', duration: 600,
+  guid: 'talk', slug: 'talk', title: 'Fixture talk', description: 'Fixture description', duration: 600, date: '2026-12-29T23:30:00+01:00', releaseDate: '2026-12-30T00:00:00+01:00',
   viewCount: 100, persons: ['Fixture speaker'], conference_title: 'Fixture conference',
   images: { thumbUrl: 'https://static.media.ccc.de/fixture.svg', posterUrl: 'https://static.media.ccc.de/fixture.svg' },
   videos: [recording, { ...recording, language: 'eng' }], subtitles,
@@ -14,7 +14,7 @@ const conferences = Array.from({ length: 8 }, (_, index) => ({
   lectures: { nodes: [talk, { ...talk, guid: `talk-${index}`, slug: `talk-${index}`, title: `Other talk ${index}` },
     ...Array.from({ length: 6 }, (_, n) => ({ ...talk, guid: `more-${index}-${n}`, slug: `more-${index}-${n}`, title: `More talk ${index}.${n}` }))] },
 }));
-const restTalk = { ...talk, length: talk.duration, thumb_url: talk.images.thumbUrl, poster_url: talk.images.posterUrl,
+const restTalk = { ...talk, length: talk.duration, release_date: talk.releaseDate, thumb_url: talk.images.thumbUrl, poster_url: talk.images.posterUrl,
   recordings: [...talk.videos, ...subtitles].map(r => ({ recording_url: r.url, mime_type: r.mimeType, language: r.language, width: r.width, height: r.height })) };
 
 const mirrorList = JSON.stringify({ MirrorList: [['https://ffmuc.media.ccc.de/', 60], ['https://berlin-ak.media.ccc.de/', 30], ['https://ftp.fau.de/cdn.media.ccc.de/', 10]]

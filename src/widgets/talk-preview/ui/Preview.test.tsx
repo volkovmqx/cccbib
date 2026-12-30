@@ -31,13 +31,15 @@ test('the picture mode shows the title and the picture, first small and then sha
 });
 
 test('a talk without a recording says so, and Off hides the picture and that note', () => {
-  const view = render(<Preview event={talk({ guid: 'other', images: {}, videos: [], subtitles: undefined })} />);
+  const view = render(<Preview event={talk({ guid: 'other', images: {}, videos: [], subtitles: undefined, date: null, releaseDate: null })} />);
+  expect(view.container.querySelector('.tabler-icon-calendar')).toBeNull();
   expect(screen.getByText('No recording available')).toBeVisible();
   expect(view.container.querySelector('.previewBackdrop')).toBeInTheDocument();
   act(() => { setSetting('previewVideo', 'none'); });
   expect(view.container.querySelector('.previewBackdrop')).not.toBeInTheDocument();
   expect(screen.queryByText('No recording available')).not.toBeInTheDocument();
   view.rerender(<Preview event={talk()} />);
+  expect(view.container.querySelector('.tabler-icon-calendar')?.parentElement).toHaveTextContent('Dec 29, 2026');
   advance(2000);
   expect(view.container.querySelector('.previewBackdrop')).not.toBeInTheDocument();
   expect(videoOf(view)).not.toBeInTheDocument();

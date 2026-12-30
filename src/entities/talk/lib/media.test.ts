@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { getVideo, getPreviewVideo, isOddAspect, previewFit, releaseVideo, formatDuration, formatSeconds } from './media';
+import { getVideo, getPreviewVideo, isOddAspect, previewFit, releaseVideo, formatDuration, formatSeconds, formatTalkDate } from './media';
 import { talk } from '../../../../tests/fixtures';
 
 const recording = talk().videos[0];
@@ -73,4 +73,10 @@ test('releasing a decoder pauses and unloads video, including failed elements', 
 test.each([[0, '0:00'], [-1, '0:00'], [NaN, '0:00'], [65, '1:05'], [3601, '1:00:01'], [59.9, '1:00']])('formats duration %s', (seconds, expected) => {
   expect(formatDuration(seconds)).toBe(expected);
   expect(formatSeconds(3661)).toBe('01:01:01');
+});
+
+test('a talk shows the day it was held, or the day it was published when that is all the API has', () => {
+  expect(formatTalkDate('en', { date: '2026-12-29T23:30:00+01:00', releaseDate: '2026-12-30T00:00:00+01:00' })).toBe('Dec\u00a029,\u00a02026');
+  expect(formatTalkDate('en', { date: null, releaseDate: '2015-08-23T00:00:00+02:00' })).toBe('Aug\u00a023,\u00a02015');
+  expect(formatTalkDate('en', {})).toBe('');
 });

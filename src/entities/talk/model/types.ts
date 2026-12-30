@@ -19,6 +19,8 @@ export interface Talk {
   title: string;
   description?: string | null;
   duration: number;
+  date?: string | null;
+  releaseDate?: string | null;
   viewCount?: number;
   persons: string[];
   conference_title?: string;
@@ -44,6 +46,8 @@ export interface RestTalk {
   description?: string | null;
   length?: number;
   duration?: number;
+  date?: string | null;
+  release_date?: string | null;
   view_count?: number;
   persons?: string[];
   conference_title?: string;

@@ -112,6 +112,33 @@ test('popular and watchlist load a thumbnail only once its row is within reach o
   expect(saved()).toEqual([['https://static.media.ccc.de/thumb.svg', 'First saved']]);
 });
 
+test('the listings show the length on the picture and the date below the title, and leave out what a talk does not have', () => {
+  const talks = [talk({ viewCount: 0 }), talk({ guid: 'bare', title: 'Bare', date: null, releaseDate: null, duration: 0, persons: [], viewCount: 0 })];
+  const shown = (container: HTMLElement, picture: string, meta: string) => [picture, meta].map((selector) => [...container.querySelectorAll(selector)].map((element) => element.textContent));
+  query.data = { conferencesRecent: [conference({ lectures: { nodes: talks } })] };
+  const popular = render(<Popular {...props()} />);
+  expect(shown(popular.container, '.rowPicture', '.popularView__meta')).toEqual([['10:00', ''], ['Test conference • Dec\u00a029,\u00a02026 • Speaker', 'Test conference']]);
+  popular.unmount();
+  writeWatchlist(talks);
+  const watchlist = render(<Watchlist {...props()} />);
+  expect(shown(watchlist.container, '.rowPicture', '.watchlistView__meta')).toEqual([['10:00', ''], ['Test conference • Dec\u00a029,\u00a02026', 'Test conference']]);
+  watchlist.unmount();
+  query.data = { conference: conference({ lectures: { nodes: talks } }) };
+  const grid = render(<Conference {...props()} conferenceId="conf" />);
+  expect(shown(grid.container, '.conferenceView__gridItem__media', '.conferenceView__gridItem__meta')).toEqual([['10:00', ''], ['Dec\u00a029,\u00a02026']]);
+});
+
+test('a talk without a picture shows its length in the text', () => {
+  const talks = [talk({ images: {}, viewCount: 0 })];
+  query.data = { conferencesRecent: [conference({ lectures: { nodes: talks } })] };
+  const popular = render(<Popular {...props()} />);
+  expect(popular.container.querySelector('.popularView__meta')?.textContent).toBe('Test conference • 10:00 • Dec\u00a029,\u00a02026 • Speaker');
+  popular.unmount();
+  writeWatchlist(talks);
+  const watchlist = render(<Watchlist {...props()} />);
+  expect(watchlist.container.querySelector('.watchlistView__meta')?.textContent).toBe('Test conference • 10:00 • Dec\u00a029,\u00a02026');
+});
+
 test('the list and grid pages tell which talk the pointer or the remote is on and let go of it with the menu and the player', () => {
   const callbacks = props();
   writeWatchlist([talk(), talk({ guid: 'second', title: 'Sparse' })]);

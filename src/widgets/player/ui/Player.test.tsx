@@ -136,7 +136,7 @@ test('player controls playback, watchlist, seeking, mute, and closes after compl
   fireEvent.play(video); fireEvent.pause(video); fireEvent.play(video);
   fireEvent.click(screen.getByRole('button', { name: 'Mute' })); expect(video.muted).toBe(true);
   fireEvent.click(screen.getByRole('button', { name: 'Unmute' })); expect(video.muted).toBe(false);
-  fireEvent.click(screen.getByRole('button', { name: 'Add to Watchlist' })); expect(readWatchlist()).toHaveLength(1);
+  fireEvent.click(screen.getByRole('button', { name: 'Add to Watchlist' })); expect(readWatchlist()).toMatchObject([{ date: talk().date, releaseDate: talk().releaseDate }]);
   fireEvent.click(screen.getByRole('button', { name: 'Skip Forward' })); expect(video.currentTime).toBe(10);
   fireEvent.click(screen.getByRole('button', { name: 'Skip Back' })); expect(video.currentTime).toBe(0);
   const progress = view.container.querySelector('.playerProgress__barWrapper')!;

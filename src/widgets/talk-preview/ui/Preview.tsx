@@ -1,10 +1,10 @@
 import type { Talk } from '@/entities/talk';
 import React, { useMemo, useState, useEffect, useRef, useCallback } from 'react';
-import { getPreviewVideo, formatSeconds, releaseVideo, isOddAspect, previewFit, rememberMirror, videoSources } from '@/entities/talk';
-import { IconEye, IconClock, IconUser, IconWorld, IconBadgeCc, IconAspectRatio } from '@tabler/icons-react';
+import { getPreviewVideo, formatSeconds, formatTalkDate, releaseVideo, isOddAspect, previewFit, rememberMirror, videoSources } from '@/entities/talk';
+import { IconEye, IconClock, IconCalendar, IconUser, IconWorld, IconBadgeCc, IconAspectRatio } from '@tabler/icons-react';
 import { useSetting } from '@/shared/config';
 import { useIdle } from '@/shared/lib';
-import { useTranslation } from '@/shared/i18n';
+import { useLanguage, useTranslation } from '@/shared/i18n';
 
 const PREVIEW_DEBOUNCE_MS = 250;
 const PREVIEW_QUIET_MS = 700;
@@ -15,6 +15,7 @@ const PREVIEW_MOVED_S = 0.1;
 
 export const Preview = React.memo(function Preview({ event, disableVideo = false }: { event: Talk; disableVideo?: boolean }) {
     const t = useTranslation();
+    const date = formatTalkDate(useLanguage(), event);
     const [language] = useSetting('language');
     const [previewVideo] = useSetting('previewVideo');
     const idle = useIdle(PREVIEW_IDLE_MS);
@@ -129,6 +130,12 @@ export const Preview = React.memo(function Preview({ event, disableVideo = false
                         <IconClock className="preview-icon" stroke={1.5} />
                         <span className="previewMeta__text">{formatSeconds(event.duration)}</span>
                     </div>
+                    {date && (
+                        <div className="previewMeta__item">
+                            <IconCalendar className="preview-icon" stroke={1.5} />
+                            <span className="previewMeta__text">{date}</span>
+                        </div>
+                    )}
                     {hasMultipleLanguages && (
                         <div className="previewMeta__item">
                             <IconWorld className="preview-icon" stroke={1.5} />

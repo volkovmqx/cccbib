@@ -13,6 +13,8 @@ const LECTURE_FIELDS = `
       title
       persons
       duration
+      date
+      releaseDate
       description
       viewCount
       images {
