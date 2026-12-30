@@ -7,11 +7,12 @@ const RANKING_TTL_MS = 12 * 60 * 60 * 1000;
 const BLOCKED_HOSTS = ['berlin-ak.media.ccc.de'];
 
 interface Mirror { base: string; weight: number }
+interface MirrorReply { MirrorList?: { HttpURL: string; ComputedScore: number; Enabled: boolean }[] }
 
 const FALLBACK_MIRRORS: Mirror[] = [
   { base: 'https://ffmuc.media.ccc.de/', weight: 34 },
   { base: 'https://ftp.fau.de/cdn.media.ccc.de/', weight: 19 },
-  { base: 'https://mirror.selfnet.de/CCC/', weight: 11 },
+  { base: 'https://ccc.mirror.selfnet.de/CCC/', weight: 11 },
   { base: 'https://ftp.agdsn.de/ccc/', weight: 10 },
   { base: 'https://eu.mirror.ionos.com/projects/media.ccc.de/', weight: 9 },
   { base: 'https://duesseldorf.media.ccc.de/', weight: 8 },
@@ -27,15 +28,10 @@ const isUsable = (mirror: Mirror) => {
   } catch { return false; }
 };
 
-function parseMirrorList(html: string): Mirror[] {
-  const section = (html.split('<h3>Excluded Mirrors</h3>')[0].split('<h3>Mirrors</h3>')[1]) || '';
-  const text = (cell: string) => cell.replace(/<[^>]*>/g, '').trim();
-  return (section.match(/<tr>[\s\S]*?<\/tr>/g) || []).map((row) => {
-    const cells = [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((match) => text(match[1]));
-    const share = cells[6] || '';
-    return { base: cells[2] || '', weight: /^&lt;/.test(share) ? 0.5 : parseFloat(share) || 0 };
-  }).filter(isUsable);
-}
+const parseMirrorList = (reply: MirrorReply): Mirror[] => (reply.MirrorList || [])
+  .filter((mirror) => mirror.Enabled)
+  .map((mirror) => ({ base: mirror.HttpURL, weight: mirror.ComputedScore }))
+  .filter(isUsable);
 
 function readSaved(): Mirror[] | null {
   try {
@@ -50,10 +46,15 @@ const currentMirrors = () => ranked || (ranked = readSaved()) || FALLBACK_MIRROR
 
 export async function refreshMirrors() {
   if (readSaved()) return;
+  const request = new AbortController();
   try {
-    const response = await fetch(`${CDN_PREFIX}${SAMPLE_FILE}?mirrorlist`);
-    if (!response.ok) return;
-    const mirrors = parseMirrorList(await response.text());
+    const response = await fetch(`${CDN_PREFIX}${SAMPLE_FILE}?mirrorlist`, { headers: { Accept: 'application/json' }, signal: request.signal });
+    // Without a list the CDN redirects to the video itself, 120 MB that would fill the memory of the TV
+    if (!response.ok || !(response.headers.get('content-type') || '').includes('application/json')) {
+      request.abort();
+      return;
+    }
+    const mirrors = parseMirrorList(await response.json());
     if (mirrors.length === 0) return;
     ranked = mirrors;
     localStorage.setItem(RANKING_KEY, JSON.stringify({ at: Date.now(), mirrors }));
